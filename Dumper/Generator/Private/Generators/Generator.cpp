@@ -22,42 +22,37 @@ inline void InitSettings()
 	Settings::InitArrayDimSizeSettings();
 }
 
-
 void Generator::InitEngineCore()
 {
-	/* manual override */
-	//ObjectArray::Init(/*GObjects*/, /*Layout = Default*/); // FFixedUObjectArray (UEVersion < UE4.21)
-	//ObjectArray::Init(/*GObjects*/, /*ChunkSize*/, /*Layout = Default*/); // FChunkedFixedUObjectArray (UEVersion >= UE4.21)
+  /* manual override */
+  ObjectArray::Init(0x667C778, 0x10000); // FChunkedFixedUObjectArray (UEVersion >= UE4.21)
 
-	//FName::Init(/*bForceGNames = false*/);
-	//FName::Init(/*AppendString, FName::EOffsetOverrideType::AppendString*/);
-	//FName::Init(/*ToString, FName::EOffsetOverrideType::ToString*/);
-	//FName::Init(/*GNames, FName::EOffsetOverrideType::GNames, true/false*/);
- 
-	//Off::InSDK::ProcessEvent::InitPE(/*PEIndex*/);
+  FName::Init(0x6986C80, FName::EOffsetOverrideType::GNames, true);
 
-	/* Back4Blood (requires manual GNames override) */
-	//InitObjectArrayDecryption([](void* ObjPtr) -> uint8* { return reinterpret_cast<uint8*>(uint64(ObjPtr) ^ 0x8375); });
+  //Off::InSDK::ProcessEvent::InitPE(/*PEIndex*/);
 
-	/* Multiversus [Unsupported, weird GObjects-struct] */
-	//InitObjectArrayDecryption([](void* ObjPtr) -> uint8* { return reinterpret_cast<uint8*>(uint64(ObjPtr) ^ 0x1B5DEAFD6B4068C); });
+  /* Back4Blood (requires manual GNames override) */
+  InitObjectArrayDecryption([](void* ObjPtr) -> uint8* { return reinterpret_cast<uint8*>(uint64(ObjPtr) ^ 0x8375); });
 
-	ObjectArray::Init();
+  /* Multiversus [Unsupported, weird GObjects-struct] */
+  //InitObjectArrayDecryption([](void* ObjPtr) -> uint8* { return reinterpret_cast<uint8*>(uint64(ObjPtr) ^ 0x1B5DEAFD6B4068C); });
 
-	CALL_PLATFORM_SPECIFIC_FUNCTION(FName::Init);
+  //ObjectArray::Init();
 
-	Off::Init();
-	PropertySizes::Init();
+  //CALL_PLATFORM_SPECIFIC_FUNCTION(FName::Init);
 
-	CALL_PLATFORM_SPECIFIC_FUNCTION(Off::InSDK::ProcessEvent::InitPE); // Must be at this position, relies on offsets initialized in Off::Init()
+  Off::Init();
+  PropertySizes::Init();
 
-	Off::InSDK::Find::InitFindFunctionChecked();
+  CALL_PLATFORM_SPECIFIC_FUNCTION(Off::InSDK::ProcessEvent::InitPE); // Must be at this position, relies on offsets initialized in Off::Init()
 
-	Off::InSDK::World::InitGWorld(); // Must be at this position, relies on offsets initialized in Off::Init()
+  Off::InSDK::Find::InitFindFunctionChecked();
 
-	Off::InSDK::Text::InitTextOffsets(); // Must be at this position, relies on offsets initialized in Off::InitPE()
+  Off::InSDK::World::InitGWorld(); // Must be at this position, relies on offsets initialized in Off::Init()
 
-	InitSettings();
+  Off::InSDK::Text::InitTextOffsets(); // Must be at this position, relies on offsets initialized in Off::InitPE()
+
+  InitSettings();
 }
 
 void Generator::InitInternal()
